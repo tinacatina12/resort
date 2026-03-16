@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buvuma Palm Resort · Management System</title>
+    
+    <!-- Bootstrap 5 + Icons + Fonts -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    
+    <!-- DataTables -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+    
+    <!-- SweetAlert2 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.3/dist/sweetalert2.min.css">
+    
+    <style>
+        /* ------------------------------------------------
+           ROOT VARIABLES – Tropical palette
+        ------------------------------------------------ */
+        :root {
+            --primary: #0f6b3e;        /* palm green */
+            --primary-dark: #0a4f2d;
+            --secondary: #d98c2e;       /* sunset orange */
+            --accent: #1e88e5;           /* ocean blue */
+            --success: #2e7d32;
+            --danger: #c62828;
+            --warning: #ef6c00;
+            --info: #00838f;
+            --light: #f5f7fa;
+            --dark: #1e2a3a;
+            --bg-gradient: linear-gradient(145deg, #f0f7f0 0%, #e8f0e8 100%);
+            --card-bg: rgba(255,255,255,0.9);
+            --card-shadow: 0 15px 30px -10px rgba(0,40,20,0.15);
+            --transition: all 0.2s ease-in-out;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ------------------------------------------------
+           SIDEBAR – glass‑morphism with depth
+        ------------------------------------------------ */
+        #sidebar {
+            width: 280px;
+            background: linear-gradient(195deg, #0b4228 0%, #0f6b3e 100%);
+            backdrop-filter: blur(10px);
+            color: white;
+            height: 100vh;
+            position: fixed;
+            transition: width 0.3s cubic-bezier(0.2, 0, 0, 1);
+            z-index: 1000;
+            box-shadow: 8px 0 25px rgba(0,30,10,0.3);
+            border-right: 1px solid rgba(255,255,255,0.1);
+        }
+        #sidebar.collapsed {
+            width: 80px;
+        }
+        .sidebar-header {
+            padding: 1.8rem 1rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+        }
+        .sidebar-header h3 {
+            color: white;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            font-size: 1.5rem;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .sidebar-header .logo {
+            width: 48px;
+            height: 48px;
+            background: var(--secondary);
+            border-radius: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-size: 1.8rem;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        }
+        #sidebar.collapsed .logo-text,
+        #sidebar.collapsed .menu-text {
+            display: none;
+        }
+        #sidebar.collapsed .sidebar-header h3 {
+            justify-content: center;
+        }
+        .sidebar-menu ul {
+            list-style: none;
+            padding: 1rem 0;
+        }
+        .sidebar-menu a {
+            padding: 1rem 1.8rem;
+            display: flex;
+            align-items: center;
+            color: rgba(255,255,255,0.85);
+            text-decoration: none;
+            font-weight: 500;
+            transition: 0.2s;
+            margin: 4px 12px;
+            border-radius: 50px;
+        }
+        .sidebar-menu a:hover, .sidebar-menu a.active {
+            background: rgba(255,215,120,0.15);
+            color: white;
+            backdrop-filter: blur(5px);
+            border-left: 4px solid var(--secondary);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+        .sidebar-menu i {
+            margin-right: 16px;
+            font-size: 1.3rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        /* ------------------------------------------------
+           MAIN CONTENT
+        ------------------------------------------------ */
+        #content {
+            margin-left: 280px;
+            transition: margin-left 0.3s;
+            min-height: 100vh;
+        }
+        #content.expanded {
+            margin-left: 80px;
+        }
+        .top-navbar {
+            background: rgba(255,255,255,0.8);
+            backdrop-filter: blur(12px);
+            padding: 1rem 2rem;
+            box-shadow: 0 8px 20px rgba(0,20,0,0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(0,50,20,0.1);
+        }
+        .toggle-btn {
+            background: var(--primary);
+            border: none;
+            color: white;
+            font-size: 1.6rem;
+            width: 48px;
+            height: 48px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+            box-shadow: 0 8px 16px rgba(15,107,62,0.3);
+        }
+        .toggle-btn:hover {
+            background: var(--primary-dark);
+            transform: scale(1.05);
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: white;
+            padding: 0.5rem 1.5rem 0.5rem 1rem;
+            border-radius: 50px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .user-info img {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: 2px solid var(--primary);
+        }
+
+        /* ------------------------------------------------
+           CARDS – elegant glass with depth
+        ------------------------------------------------ */
+        .page-content {
+            padding: 2rem;
+        }
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: none;
+            border-radius: 28px;
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+            margin-bottom: 2rem;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.6);
+        }
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 25px 40px -14px rgba(15,107,62,0.3);
+        }
+        .card-header {
+            background: rgba(255,255,255,0.7);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            padding: 1.5rem 2rem;
+            border-radius: 28px 28px 0 0 !important;
+        }
+        .card-title {
+            margin: 0;
+            font-weight: 700;
+            color: var(--primary-dark);
+            letter-spacing: -0.3px;
+            font-size: 1.4rem;
+        }
+
+        /* ------------------------------------------------
+           STAT CARDS – dashboard
+        ------------------------------------------------ */
+        .stat-card {
+            text-align: center;
+            padding: 1.8rem 1.2rem;
+            background: white;
+        }
+        .stat-icon {
+            width: 72px;
+            height: 72px;
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.2rem;
+            font-size: 2.4rem;
+            background: rgba(15,107,62,0.12);
+            color: var(--primary);
+            transition: 0.2s;
+        }
+        .card:hover .stat-icon {
+            transform: scale(1.05) rotate(2deg);
+        }
+        .stat-number {
+            font-size: 2.4rem;
+            font-weight: 800;
+            color: var(--dark);
+            line-height: 1.2;
+        }
+        .stat-label {
+            color: #5a6a7a;
+            font-weight: 500;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* ------------------------------------------------
+           BUTTONS – each unique & professional
+        ------------------------------------------------ */
+        .btn {
+            border-radius: 14px;
+            padding: 0.6rem 1.5rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            transition: 0.2s;
+            border: none;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.4s, height 0.4s;
+        }
+        .btn:active::after {
+            width: 200px;
+            height: 200px;
+        }
+        /* Primary – Add / Save (gradient green) */
+        .btn-primary {
+            background: linear-gradient(145deg, #0f6b3e, #0a4f2d);
+            box-shadow: 0 8px 16px -6px rgba(15,107,62,0.4);
+            color: white;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(145deg, #0a4f2d, #0f6b3e);
+            transform: translateY(-3px);
+            box-shadow: 0 15px 25px -8px #0f6b3e;
+        }
+        /* Success – Export / CSV (teal) */
+        .btn-success {
+            background: linear-gradient(145deg, #1e88e5, #0d5fa0);
+            box-shadow: 0 8px 16px -6px #1e88e5;
+        }
+        .btn-success:hover {
+            background: linear-gradient(145deg, #0d5fa0, #1e88e5);
+            transform: translateY(-3px);
+            box-shadow: 0 15px 25px -8px #1e88e5;
+        }
+        /* Danger – Delete (red) */
+        .btn-danger {
+            background: linear-gradient(145deg, #c62828, #8b1e1e);
+            box-shadow: 0 8px 16px -6px #c62828;
+        }
+        .btn-danger:hover {
+            background: linear-gradient(145deg, #8b1e1e, #c62828);
+            transform: translateY(-3px);
+            box-shadow: 0 15px 25px -8px #c62828;
+        }
+        /* Warning – Edit / Update (orange) */
+        .btn-warning {
+            background: linear-gradient(145deg, #ef6c00, #b24d00);
+            box-shadow: 0 8px 16px -6px #ef6c00;
+            color: white;
+        }
+        .btn-warning:hover {
+            background: linear-gradient(145deg, #b24d00, #ef6c00);
+            transform: translateY(-3px);
+            box-shadow: 0 15px 25px -8px #ef6c00;
+        }
+        /* Info – Print (sky blue) */
+        .btn-info {
+            background: linear-gradient(145deg, #00838f, #005f66);
+            box-shadow: 0 8px 16px -6px #00838f;
+            color: white;
+        }
+        .btn-info:hover {
+            background: linear-gradient(145deg, #005f66, #00838f);
+            transform: translateY(-3px);
+            box-shadow: 0 15px 25px -8px #00838f;
+        }
+        /* Secondary – Cancel (grey) */
+        .btn-secondary {
+            background: linear-gradient(145deg, #5f6b7a, #3d4855);
+            box-shadow: 0 8px 16px -6px #5f6b7a;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: linear-gradient(145deg, #3d4855, #5f6b7a);
+            transform: translateY(-3px);
+            box-shadow: 0 15px 25px -8px #5f6b7a;
+        }
+        /* Outline buttons for table actions – smaller, distinct */
+        .btn-outline-primary {
+            background: white;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            padding: 0.3rem 0.9rem;
+        }
+        .btn-outline-primary:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(15,107,62,0.3);
+        }
+        .btn-outline-danger {
+            background: white;
+            border: 2px solid var(--danger);
+            color: var(--danger);
+        }
+        .btn-outline-danger:hover {
+            background: var(--danger);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(198,40,40,0.3);
+        }
+        .btn-outline-warning {
+            background: white;
+            border: 2px solid var(--warning);
+            color: var(--warning);
+        }
+        .btn-outline-warning:hover {
+            background: var(--warning);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(239,108,0,0.3);
+        }
+
+        /* ------------------------------------------------
+           TABLES – modern & responsive
+        ------------------------------------------------ */
+        .table {
+            margin-bottom: 0;
+        }
+        .table thead th {
+            border-bottom: 2px solid rgba(15,107,62,0.2);
+            color: var(--primary-dark);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+            padding: 1.2rem 1rem;
+        }
+        .table td {
+            padding: 1rem;
+            vertical-align: middle;
+            border-color: rgba(0,0,0,0.03);
+        }
+        .table-hover tbody tr:hover {
+            background: rgba(15,107,62,0.03);
+        }
+
+        /* ------------------------------------------------
+           BADGES
+        ------------------------------------------------ */
+        .badge {
+            padding: 0.5rem 1rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+        .bg-success { background: #2e7d32 !important; }
+        .bg-danger { background: #c62828 !important; }
+        .bg-warning { background: #ef6c00 !important; color: white; }
+
+        /* ------------------------------------------------
+           MODALS – elegant
+        ------------------------------------------------ */
+        .modal-content {
+            border: none;
+            border-radius: 32px;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 40px 60px rgba(0,30,10,0.3);
+        }
+        .modal-header {
+            border-bottom: 1px solid rgba(0,0,0,0.08);
+            padding: 1.8rem 2rem;
+            border-radius: 32px 32px 0 0;
+            background: linear-gradient(145deg, #f0f7f0, #e0eee0);
+        }
+        .modal-title {
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+        .modal-body {
+            padding: 2rem;
+        }
+        .modal-footer {
+            border-top: 1px solid rgba(0,0,0,0.05);
+            padding: 1.5rem 2rem;
+        }
+
+        /* ------------------------------------------------
+           FORMS
+        ------------------------------------------------ */
+        .form-control, .form-select {
+            border-radius: 18px;
+            padding: 0.8rem 1.2rem;
+            border: 2px solid rgba(15,107,62,0.1);
+            background: white;
+            transition: 0.2s;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(15,107,62,0.15);
+        }
+
+        /* ------------------------------------------------
+           LOGIN / SIGNUP
+        ------------------------------------------------ */
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(145deg, #0b4228, #0f6b3e);
+            padding: 1rem;
+        }
+        .login-card {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(12px);
+            border-radius: 42px;
+            box-shadow: 0 40px 70px rgba(0,20,0,0.4);
+            width: 100%;
+            max-width: 440px;
+            overflow: hidden;
+            animation: floatIn 0.5s ease;
+        }
+        .login-header {
+            background: linear-gradient(145deg, #0f6b3e, #0a4f2d);
+            color: white;
+            padding: 2.5rem 2rem;
+            text-align: center;
+        }
+        .login-header h2 {
+            font-weight: 700;
+            font-size: 2rem;
+        }
+        .login-body {
+            padding: 2.5rem 2rem;
+        }
+        @keyframes floatIn {
+            0% { opacity: 0; transform: translateY(30px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ------------------------------------------------
+           RESPONSIVE TWEAKS
+        ------------------------------------------------ */
+        @media (max-width: 992px) {
+            #sidebar {
+                width: 80px;
+            }
+            #sidebar .menu-text, #sidebar .logo-text {
+                display: none;
+            }
+            #content {
+                margin-left: 80px;
+            }
+            .sidebar-header h3 {
+                justify-content: center;
+            }
+        }
+        @media (max-width: 768px) {
+            .top-navbar {
+                padding: 1rem;
+            }
+            .page-content {
+                padding: 1rem;
+            }
+            .stat-number {
+                font-size: 1.8rem;
+            }
+            .table thead {
+                display: none;
+            }
+            .table, .table tbody, .table tr, .table td {
+                display: block;
+                width: 100%;
+            }
+            .table tr {
+                margin-bottom: 1rem;
+                border: 1px solid #ddd;
+                border-radius: 20px;
+                padding: 1rem;
+                background: white;
+            }
+            .table td {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                border: none;
+                padding: 0.5rem 0;
+            }
+            .table td::before {
+                content: attr(data-label);
+                font-weight: 700;
+                color: var(--primary);
+                width: 40%;
+            }
+        }
+
+        /* ------------------------------------------------
+           PRINT STYLES
+        ------------------------------------------------ */
+        @media print {
+            .sidebar, .top-navbar, .btn, footer, .no-print, .modal {
+                display: none !important;
+            }
+            #content, .page-content, .card {
+                margin: 0 !important;
+                padding: 0 !important;
+                background: white;
+                box-shadow: none;
+            }
+            body { background: white; }
+        }
+    </style>
+</head>
+<body>
+    <!-- LOGIN PAGE (shown first) -->
+    <div id="loginPage" class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <h2><i class="bi bi-tree-fill me-2"></i>Buvuma Palm Resort</h2>
+                <p class="mb-0">Management System</p>
+            </div>
+            <div class="login-body">
+                <form id="loginForm">
+                    <div class="mb-4">
+                        <label class="form-label">Username</label>
+                        <input type="text" class="form-control" id="loginUsername" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-control" id="loginPassword" required>
+                    </div>
+                    <div class="mb-4 form-check">
+                        <input type="checkbox" class="form-check-input" id="rememberMe">
+                        <label class="form-check-label">Keep me signed in</label>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 py-3">Access Dashboard</button>
+                </form>
+                <div class="text-center mt-4">
+                    <a href="#" id="showSignup" class="text-decoration-none" style="color: var(--primary);">New user? Create account</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SIGNUP PAGE -->
+    <div id="signupPage" class="login-container" style="display: none;">
+        <div class="login-card">
+            <div class="login-header">
+                <h2><i class="bi bi-person-plus-fill"></i> Register</h2>
+            </div>
+            <div class="login-body">
+                <form id="signupForm">
+                    <div class="mb-3">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" class="form-control" id="fullName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Username</label>
+                        <input type="text" class="form-control" id="signupUsername" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-control" id="signupPassword" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Role</label>
+                        <select class="form-select" id="signupRole">
+                            <option value="admin">Admin</option>
+                            <option value="manager">Manager</option>
+                            <option value="cashier">Cashier</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 py-3">Create Account</button>
+                </form>
+                <div class="text-center mt-3">
+                    <a href="#" id="showLogin" class="text-decoration-none" style="color: var(--primary);">Back to login</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIN DASHBOARD -->
+    <div id="adminDashboard" style="display: none;">
+        <!-- Sidebar -->
+        <div id="sidebar">
+            <div class="sidebar-header">
+                <h3>
+                    <span class="logo"><i class="bi bi-palm-tree-fill"></i></span>
+                    <span class="logo-text">Buvuma Palm</span>
+                </h3>
+            </div>
+            <div class="sidebar-menu">
+                <ul>
+                    <li><a href="#" class="active" data-page="home"><i class="bi bi-speedometer2"></i><span class="menu-text">Dashboard</span></a></li>
+                    <li><a href="#" data-page="rooms"><i class="bi bi-door-open"></i><span class="menu-text">Rooms</span></a></li>
+                    <li><a href="#" data-page="restaurant"><i class="bi bi-cup-straw"></i><span class="menu-text">Restaurant</span></a></li>
+                    <li><a href="#" data-page="bar"><i class="bi bi-cup"></i><span class="menu-text">Bar</span></a></li>
+                    <li><a href="#" data-page="expenses"><i class="bi bi-cash-stack"></i><span class="menu-text">Expenses</span></a></li>
+                    <li><a href="#" data-page="salaries"><i class="bi bi-coin"></i><span class="menu-text">Salaries</span></a></li>
+                    <li><a href="#" data-page="about"><i class="bi bi-info-circle"></i><span class="menu-text">About</span></a></li>
+                    <li><a href="#" data-page="contact"><i class="bi bi-envelope"></i><span class="menu-text">Contact</span></a></li>
+                    <li><a href="#" id="logoutBtn"><i class="bi bi-box-arrow-right"></i><span class="menu-text">Logout</span></a></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div id="content">
+            <div class="top-navbar">
+                <button class="toggle-btn" id="sidebarToggle"><i class="bi bi-list"></i></button>
+                <div class="user-info">
+                    <img src="https://ui-avatars.com/api/?name=Admin+User&background=0f6b3e&color=fff&bold=true" alt="User" id="userAvatar">
+                    <span class="fw-semibold" id="userName">Admin</span>
+                </div>
+            </div>
+
+            <div class="page-content">
+                <!-- HOME -->
+                <div id="homePage" class="page">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+                        <h2 class="fw-bold" style="color: var(--primary-dark);">Dashboard</h2>
+                        <button class="btn btn-info" onclick="window.print()"><i class="bi bi-printer me-2"></i>Print Report</button>
+                    </div>
+                    <div class="row g-4" id="kpiCards"></div>
+                    <div class="row mt-5">
+                        <div class="col-lg-8">
+                            <div class="card">
+                                <div class="card-header d-flex align-items-center">
+                                    <i class="bi bi-graph-up-arrow fs-4 me-2" style="color: var(--primary);"></i>
+                                    <h5 class="card-title">Revenue Overview (UGX)</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="chart-container" style="height: 300px;">
+                                        <canvas id="revenueChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="card">
+                                <div class="card-header">
+                                    <i class="bi bi-clock-history me-2"></i>Recent Activity
+                                </div>
+                                <div class="card-body" id="recentActivities">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <div class="bg-primary bg-opacity-10 p-3 rounded-4 me-3"><i class="bi bi-door-open text-primary"></i></div>
+                                        <div><p class="mb-1 fw-semibold">Room 101 checked in</p><small class="text-secondary">10 min ago</small></div>
+                                    </div>
+                                    <div class="d-flex align-items-center mb-3">
+                                        <div class="bg-success bg-opacity-10 p-3 rounded-4 me-3"><i class="bi bi-cup-straw text-success"></i></div>
+                                        <div><p class="mb-1 fw-semibold">New order #123</p><small class="text-secondary">25 min ago</small></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ROOMS PAGE -->
+                <div id="roomsPage" class="page" style="display: none;">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+                        <h2 style="color: var(--primary-dark);">Rooms Management</h2>
+                        <div>
+                            <button class="btn btn-success me-2" onclick="exportCSV('rooms')"><i class="bi bi-file-spreadsheet me-2"></i>CSV</button>
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#roomModal" onclick="openRoomModal()"><i class="bi bi-plus-lg me-2"></i>New Room</button>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h5 class="card-title">All Rooms</h5></div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover" id="roomsTable">
+                                    <thead><tr><th>Room#</th><th>Type</th><th>Price (UGX)</th><th>Status</th><th class="no-print">Actions</th></tr></thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RESTAURANT PAGE -->
+                <div id="restaurantPage" class="page" style="display: none;">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+                        <h2 style="color: var(--primary-dark);">Restaurant Management</h2>
+                        <div>
+                            <button class="btn btn-success me-2" onclick="exportCSV('restaurant')"><i class="bi bi-file-spreadsheet me-2"></i>CSV</button>
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#restaurantModal" onclick="openRestaurantModal()"><i class="bi bi-plus-lg me-2"></i>Add Item</button>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h5 class="card-title">Menu Items</h5></div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover" id="restaurantTable">
+                                    <thead><tr><th>Name</th><th>Category</th><th>Price (UGX)</th><th>Stock</th><th class="no-print">Actions</th></tr></thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BAR PAGE -->
+                <div id="barPage" class="page" style="display: none;">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+                        <h2 style="color: var(--primary-dark);">Bar Inventory</h2>
+                        <div>
+                            <button class="btn btn-success me-2" onclick="exportCSV('bar')"><i class="bi bi-file-spreadsheet me-2"></i>CSV</button>
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#barModal" onclick="openBarModal()"><i class="bi bi-plus-lg me-2"></i>Add Drink</button>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h5 class="card-title">Drinks & Stock</h5></div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover" id="barTable">
+                                    <thead><tr><th>Name</th><th>Category</th><th>Price (UGX)</th><th>Stock</th><th class="no-print">Actions</th></tr></thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- EXPENSES PAGE -->
+                <div id="expensesPage" class="page" style="display: none;">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+                        <h2 style="color: var(--primary-dark);">Expenses</h2>
+                        <div>
+                            <button class="btn btn-success me-2" onclick="exportCSV('expenses')"><i class="bi bi-file-spreadsheet me-2"></i>CSV</button>
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#expenseModal" onclick="openExpenseModal()"><i class="bi bi-plus-lg me-2"></i>Add Expense</button>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h5 class="card-title">All Expenses</h5></div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover" id="expensesTable">
+                                    <thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Amount (UGX)</th><th class="no-print">Actions</th></tr></thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SALARIES PAGE -->
+                <div id="salariesPage" class="page" style="display: none;">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+                        <h2 style="color: var(--primary-dark);">Salaries</h2>
+                        <div>
+                            <button class="btn btn-success me-2" onclick="exportCSV('salaries')"><i class="bi bi-file-spreadsheet me-2"></i>CSV</button>
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#salaryModal" onclick="openSalaryModal()"><i class="bi bi-plus-lg me-2"></i>Add Salary</button>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h5 class="card-title">Employee Salaries</h5></div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover" id="salariesTable">
+                                    <thead><tr><th>Employee</th><th>Position</th><th>Salary (UGX)</th><th>Payment Date</th><th>Status</th><th class="no-print">Actions</th></tr></thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ABOUT PAGE (static) -->
+                <div id="aboutPage" class="page" style="display: none;">
+                    <h2 style="color: var(--primary-dark);">About Buvuma Palm Resort</h2>
+                    <div class="card mt-4">
+                        <div class="card-body p-5">
+                            <p class="lead">Luxury retreat on the shores of Lake Victoria, offering world‑class accommodation and dining since 2010.</p>
+                            <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800" class="img-fluid rounded-4 mt-3" alt="Resort">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CONTACT PAGE -->
+                <div id="contactPage" class="page" style="display: none;">
+                    <h2 style="color: var(--primary-dark);">Contact Us</h2>
+                    <div class="row mt-4 g-4">
+                        <div class="col-md-8">
+                            <div class="card">
+                                <div class="card-header"><h5 class="card-title">Send a Message</h5></div>
+                                <div class="card-body">
+                                    <form id="contactForm">
+                                        <div class="mb-3"><input class="form-control" placeholder="Your name"></div>
+                                        <div class="mb-3"><input class="form-control" type="email" placeholder="Email"></div>
+                                        <div class="mb-3"><textarea class="form-control" rows="4" placeholder="Message"></textarea></div>
+                                        <button class="btn btn-primary">Send (demo)</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h6><i class="bi bi-geo-alt-fill text-primary me-2"></i> Address</h6>
+                                    <p>Buvuma Island, Lake Victoria, Uganda</p>
+                                    <h6><i class="bi bi-telephone-fill text-primary me-2"></i> Phone</h6>
+                                    <p>+256 712 345 678</p>
+                                    <h6><i class="bi bi-envelope-fill text-primary me-2"></i> Email</h6>
+                                    <p>info@buvumapalmresort.com</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALS (same structure as before, but with UGX labels) -->
+    <!-- Room Modal -->
+    <div class="modal fade" id="roomModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title" id="roomModalTitle">Add Room</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <form id="roomForm">
+                        <input type="hidden" id="roomId">
+                        <div class="mb-3"><label class="form-label">Room Number</label><input type="text" class="form-control" id="roomNumber" required></div>
+                        <div class="mb-3"><label class="form-label">Type</label><select class="form-select" id="roomType"><option>Single</option><option>Double</option><option>Suite</option><option>Deluxe</option></select></div>
+                        <div class="mb-3"><label class="form-label">Price (UGX)</label><input type="number" class="form-control" id="roomPrice" required></div>
+                        <div class="mb-3"><label class="form-label">Status</label><select class="form-select" id="roomStatus"><option>Available</option><option>Occupied</option><option>Maintenance</option></select></div>
+                        <div class="mb-3"><label class="form-label">Description</label><textarea class="form-control" id="roomDescription" rows="2"></textarea></div>
+                    </form>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="button" class="btn btn-primary" onclick="saveRoom()">Save Room</button></div>
+            </div>
+        </div>
+    </div>
+    <!-- Restaurant Modal -->
+    <div class="modal fade" id="restaurantModal" tabindex="-1">
+        <div class="modal-dialog"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">Add Menu Item</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><form id="restaurantForm"><input type="hidden" id="restaurantId"><div class="mb-3"><label class="form-label">Item Name</label><input type="text" class="form-control" id="itemName" required></div><div class="mb-3"><label class="form-label">Category</label><select class="form-select" id="itemCategory"><option>Appetizer</option><option>Main Course</option><option>Dessert</option><option>Beverage</option></select></div><div class="mb-3"><label class="form-label">Price (UGX)</label><input type="number" class="form-control" id="itemPrice" required></div><div class="mb-3"><label class="form-label">Stock</label><input type="number" class="form-control" id="itemStock" required></div></form></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="button" class="btn btn-primary" onclick="saveRestaurantItem()">Save Item</button></div></div></div>
+    </div>
+    <!-- Bar Modal -->
+    <div class="modal fade" id="barModal" tabindex="-1">
+        <div class="modal-dialog"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">Add Drink</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><form id="barForm"><input type="hidden" id="barId"><div class="mb-3"><label class="form-label">Drink Name</label><input type="text" class="form-control" id="drinkName" required></div><div class="mb-3"><label class="form-label">Category</label><select class="form-select" id="drinkCategory"><option>Spirits</option><option>Wine</option><option>Beer</option><option>Cocktail</option></select></div><div class="mb-3"><label class="form-label">Price (UGX)</label><input type="number" class="form-control" id="drinkPrice" required></div><div class="mb-3"><label class="form-label">Stock</label><input type="number" class="form-control" id="drinkStock" required></div></form></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="button" class="btn btn-primary" onclick="saveBarItem()">Save Drink</button></div></div></div>
+    </div>
+    <!-- Expense Modal -->
+    <div class="modal fade" id="expenseModal" tabindex="-1">
+        <div class="modal-dialog"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">Add Expense</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><form id="expenseForm"><input type="hidden" id="expenseId"><div class="mb-3"><label class="form-label">Date</label><input type="date" class="form-control" id="expenseDate" required></div><div class="mb-3"><label class="form-label">Category</label><input type="text" class="form-control" id="expenseCategory" required></div><div class="mb-3"><label class="form-label">Description</label><input type="text" class="form-control" id="expenseDesc" required></div><div class="mb-3"><label class="form-label">Amount (UGX)</label><input type="number" class="form-control" id="expenseAmount" required></div></form></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="button" class="btn btn-primary" onclick="saveExpense()">Save Expense</button></div></div></div>
+    </div>
+    <!-- Salary Modal -->
+    <div class="modal fade" id="salaryModal" tabindex="-1">
+        <div class="modal-dialog"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">Add Salary Record</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><form id="salaryForm"><input type="hidden" id="salaryId"><div class="mb-3"><label class="form-label">Employee Name</label><input type="text" class="form-control" id="empName" required></div><div class="mb-3"><label class="form-label">Position</label><input type="text" class="form-control" id="empPosition" required></div><div class="mb-3"><label class="form-label">Salary (UGX)</label><input type="number" class="form-control" id="empSalary" required></div><div class="mb-3"><label class="form-label">Payment Date</label><input type="date" class="form-control" id="paymentDate" required></div><div class="mb-3"><label class="form-label">Status</label><select class="form-select" id="paymentStatus"><option>Paid</option><option>Pending</option></select></div></form></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="button" class="btn btn-primary" onclick="saveSalary()">Save Salary</button></div></div></div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        // ==================== GLOBAL ====================
+        let currentUser = null;
+        let revenueChart = null;
+
+        function formatUGX(amount) {
+            return 'UGX ' + Number(amount).toLocaleString('en-UG');
+        }
+
+        // Initialize localStorage with default data if empty
+        (function initData() {
+            if (!localStorage.getItem('users')) {
+                localStorage.setItem('users', JSON.stringify([
+                    { id: 1, fullName: 'Admin User', email: 'admin@buvuma.com', username: 'admin', password: 'admin', role: 'admin' }
+                ]));
+            }
+            if (!localStorage.getItem('rooms')) {
+                localStorage.setItem('rooms', JSON.stringify([
+                    { id: 1, number: '101', type: 'Single', price: 120000, status: 'Available', description: '' },
+                    { id: 2, number: '102', type: 'Double', price: 180000, status: 'Occupied', description: '' },
+                    { id: 3, number: '201', type: 'Suite', price: 350000, status: 'Maintenance', description: '' }
+                ]));
+            }
+            if (!localStorage.getItem('restaurant')) {
+                localStorage.setItem('restaurant', JSON.stringify([
+                    { id: 1, name: 'Grilled Tilapia', category: 'Main Course', price: 45000, stock: 15 },
+                    { id: 2, name: 'Rolex', category: 'Snack', price: 8000, stock: 30 },
+                    { id: 3, name: 'Matoke', category: 'Main', price: 12000, stock: 20 }
+                ]));
+            }
+            if (!localStorage.getItem('bar')) {
+                localStorage.setItem('bar', JSON.stringify([
+                    { id: 1, name: 'Waragi', category: 'Spirits', price: 15000, stock: 50 },
+                    { id: 2, name: 'Nile Special', category: 'Beer', price: 5000, stock: 120 },
+                    { id: 3, name: 'Red Wine', category: 'Wine', price: 35000, stock: 25 }
+                ]));
+            }
+            if (!localStorage.getItem('expenses')) {
+                localStorage.setItem('expenses', JSON.stringify([
+                    { id: 1, date: '2025-03-15', category: 'Supplies', description: 'Kitchen supplies', amount: 250000 },
+                    { id: 2, date: '2025-03-12', category: 'Utilities', description: 'Electricity bill', amount: 420000 },
+                    { id: 3, date: '2025-03-10', category: 'Maintenance', description: 'Pool cleaning', amount: 180000 }
+                ]));
+            }
+            if (!localStorage.getItem('salaries')) {
+                localStorage.setItem('salaries', JSON.stringify([
+                    { id: 1, employee: 'John Doe', position: 'Receptionist', salary: 800000, paymentDate: '2025-03-01', status: 'Paid' },
+                    { id: 2, employee: 'Jane Smith', position: 'Chef', salary: 1200000, paymentDate: '2025-03-01', status: 'Paid' },
+                    { id: 3, employee: 'Robert Johnson', position: 'Housekeeper', salary: 600000, paymentDate: '2025-03-01', status: 'Pending' }
+                ]));
+            }
+        })();
+
+        // ==================== AUTH ====================
+        function checkLoggedIn() {
+            const user = localStorage.getItem('currentUser');
+            if (user) {
+                currentUser = JSON.parse(user);
+                showDashboard();
+            } else {
+                showLogin();
+            }
+        }
+        function showLogin() {
+            document.getElementById('loginPage').style.display = 'flex';
+            document.getElementById('signupPage').style.display = 'none';
+            document.getElementById('adminDashboard').style.display = 'none';
+        }
+        function showDashboard() {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('signupPage').style.display = 'none';
+            document.getElementById('adminDashboard').style.display = 'block';
+            document.getElementById('userName').innerText = currentUser.fullName || currentUser.username;
+            loadPage('home');
+            applyRoleVisibility();
+        }
+        function applyRoleVisibility() {
+            if (currentUser.role !== 'admin') {
+                document.querySelectorAll('.delete-btn').forEach(btn => btn.style.display = 'none');
+            }
+        }
+
+        // ==================== NAVIGATION ====================
+        document.querySelectorAll('.sidebar-menu a[data-page]').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                document.querySelectorAll('.sidebar-menu a').forEach(a => a.classList.remove('active'));
+                link.classList.add('active');
+                loadPage(link.dataset.page);
+            });
+        });
+        function loadPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
+            document.getElementById(page + 'Page').style.display = 'block';
+            if (page === 'home') { updateKPIs(); updateRecentActivities(); updateChart(); }
+            else if (page === 'rooms') renderRooms();
+            else if (page === 'restaurant') renderRestaurant();
+            else if (page === 'bar') renderBar();
+            else if (page === 'expenses') renderExpenses();
+            else if (page === 'salaries') renderSalaries();
+        }
+
+        // ==================== CRUD helpers ====================
+        function getNextId(collection) {
+            const items = JSON.parse(localStorage.getItem(collection)) || [];
+            return items.length ? Math.max(...items.map(i => i.id)) + 1 : 1;
+        }
+
+        // ==================== ROOMS ====================
+        function renderRooms() {
+            const rooms = JSON.parse(localStorage.getItem('rooms')) || [];
+            const tbody = document.querySelector('#roomsTable tbody');
+            tbody.innerHTML = '';
+            rooms.forEach(r => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td data-label="Room#">${r.number}</td>
+                    <td data-label="Type">${r.type}</td>
+                    <td data-label="Price">${formatUGX(r.price)}</td>
+                    <td data-label="Status"><span class="badge bg-${r.status === 'Available' ? 'success' : r.status === 'Occupied' ? 'danger' : 'warning'}">${r.status}</span></td>
+                    <td data-label="Actions" class="no-print">
+                        <button class="btn btn-outline-warning btn-sm me-1" onclick="editRoom(${r.id})"><i class="bi bi-pencil"></i></button>
+                        <button class="btn btn-outline-danger btn-sm delete-btn" onclick="deleteRoom(${r.id})"><i class="bi bi-trash"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+        window.editRoom = (id) => {
+            const room = JSON.parse(localStorage.getItem('rooms')).find(r => r.id === id);
+            if (room) {
+                document.getElementById('roomId').value = room.id;
+                document.getElementById('roomNumber').value = room.number;
+                document.getElementById('roomType').value = room.type;
+                document.getElementById('roomPrice').value = room.price;
+                document.getElementById('roomStatus').value = room.status;
+                document.getElementById('roomDescription').value = room.description || '';
+                document.getElementById('roomModalTitle').innerText = 'Edit Room';
+                new bootstrap.Modal(document.getElementById('roomModal')).show();
+            }
+        };
+        window.deleteRoom = (id) => {
+            if (currentUser.role !== 'admin') return Swal.fire('Access Denied', 'Only admin can delete', 'error');
+            Swal.fire({ title: 'Delete room?', icon: 'warning', showCancelButton: true, confirmButtonColor: '#c62828', confirmButtonText: 'Delete' }).then(res => {
+                if (res.isConfirmed) {
+                    let rooms = JSON.parse(localStorage.getItem('rooms')).filter(r => r.id !== id);
+                    localStorage.setItem('rooms', JSON.stringify(rooms));
+                    renderRooms();
+                    Swal.fire('Deleted!', '', 'success');
+                }
+            });
+        };
+        window.saveRoom = () => {
+            const id = document.getElementById('roomId').value;
+            const room = {
+                id: id ? parseInt(id) : getNextId('rooms'),
+                number: document.getElementById('roomNumber').value,
+                type: document.getElementById('roomType').value,
+                price: parseFloat(document.getElementById('roomPrice').value),
+                status: document.getElementById('roomStatus').value,
+                description: document.getElementById('roomDescription').value
+            };
+            let rooms = JSON.parse(localStorage.getItem('rooms')) || [];
+            if (id) {
+                const idx = rooms.findIndex(r => r.id === parseInt(id));
+                if (idx !== -1) rooms[idx] = room;
+            } else rooms.push(room);
+            localStorage.setItem('rooms', JSON.stringify(rooms));
+            bootstrap.Modal.getInstance(document.getElementById('roomModal')).hide();
+            renderRooms();
+            Swal.fire('Success', 'Room saved', 'success');
+        };
+        window.openRoomModal = () => {
+            document.getElementById('roomForm').reset();
+            document.getElementById('roomId').value = '';
+            document.getElementById('roomModalTitle').innerText = 'Add Room';
+        };
+
+        // ==================== RESTAURANT ====================
+        function renderRestaurant() {
+            const items = JSON.parse(localStorage.getItem('restaurant')) || [];
+            const tbody = document.querySelector('#restaurantTable tbody');
+            tbody.innerHTML = '';
+            items.forEach(i => {
+                tbody.innerHTML += `<tr>
+                    <td data-label="Name">${i.name}</td>
+                    <td data-label="Category">${i.category}</td>
+                    <td data-label="Price">${formatUGX(i.price)}</td>
+                    <td data-label="Stock">${i.stock}</td>
+                    <td data-label="Actions" class="no-print">
+                        <button class="btn btn-outline-warning btn-sm me-1" onclick="editRestaurant(${i.id})"><i class="bi bi-pencil"></i></button>
+                        <button class="btn btn-outline-danger btn-sm delete-btn" onclick="deleteRestaurant(${i.id})"><i class="bi bi-trash"></i></button>
+                    </td>
+                </tr>`;
+            });
+        }
+        window.editRestaurant = (id) => {
+            const item = JSON.parse(localStorage.getItem('restaurant')).find(i => i.id === id);
+            if (item) {
+                document.getElementById('restaurantId').value = item.id;
+                document.getElementById('itemName').value = item.name;
+                document.getElementById('itemCategory').value = item.category;
+                document.getElementById('itemPrice').value = item.price;
+                document.getElementById('itemStock').value = item.stock;
+                new bootstrap.Modal(document.getElementById('restaurantModal')).show();
+            }
+        };
+        window.deleteRestaurant = (id) => {
+            if (currentUser.role !== 'admin') return Swal.fire('Access Denied', '', 'error');
+            Swal.fire({ title: 'Delete item?', icon: 'warning', showCancelButton: true }).then(r => {
+                if (r.isConfirmed) {
+                    let items = JSON.parse(localStorage.getItem('restaurant')).filter(i => i.id !== id);
+                    localStorage.setItem('restaurant', JSON.stringify(items));
+                    renderRestaurant();
+                    Swal.fire('Deleted', '', 'success');
+                }
+            });
+        };
+        window.saveRestaurantItem = () => {
+            const id = document.getElementById('restaurantId').value;
+            const item = {
+                id: id ? parseInt(id) : getNextId('restaurant'),
+                name: document.getElementById('itemName').value,
+                category: document.getElementById('itemCategory').value,
+                price: parseFloat(document.getElementById('itemPrice').value),
+                stock: parseInt(document.getElementById('itemStock').value)
+            };
+            let items = JSON.parse(localStorage.getItem('restaurant')) || [];
+            if (id) {
+                const idx = items.findIndex(i => i.id === parseInt(id));
+                if (idx !== -1) items[idx] = item;
+            } else items.push(item);
+            localStorage.setItem('restaurant', JSON.stringify(items));
+            bootstrap.Modal.getInstance(document.getElementById('restaurantModal')).hide();
+            renderRestaurant();
+            Swal.fire('Saved', '', 'success');
+        };
+        window.openRestaurantModal = () => {
+            document.getElementById('restaurantForm').reset();
+            document.getElementById('restaurantId').value = '';
+        };
+
+        // ==================== BAR ====================
+        function renderBar() {
+            const items = JSON.parse(localStorage.getItem('bar')) || [];
+            const tbody = document.querySelector('#barTable tbody');
+            tbody.innerHTML = '';
+            items.forEach(i => {
+                tbody.innerHTML += `<tr>
+                    <td data-label="Name">${i.name}</td>
+                    <td data-label="Category">${i.category}</td>
+                    <td data-label="Price">${formatUGX(i.price)}</td>
+                    <td data-label="Stock">${i.stock}</td>
+                    <td data-label="Actions" class="no-print">
+                        <button class="btn btn-outline-warning btn-sm me-1" onclick="editBar(${i.id})"><i class="bi bi-pencil"></i></button>
+                        <button class="btn btn-outline-danger btn-sm delete-btn" onclick="deleteBar(${i.id})"><i class="bi bi-trash"></i></button>
+                    </td>
+                </tr>`;
+            });
+        }
+        window.editBar = (id) => {
+            const item = JSON.parse(localStorage.getItem('bar')).find(i => i.id === id);
+            if (item) {
+                document.getElementById('barId').value = item.id;
+                document.getElementById('drinkName').value = item.name;
+                document.getElementById('drinkCategory').value = item.category;
+                document.getElementById('drinkPrice').value = item.price;
+                document.getElementById('drinkStock').value = item.stock;
+                new bootstrap.Modal(document.getElementById('barModal')).show();
+            }
+        };
+        window.deleteBar = (id) => {
+            if (currentUser.role !== 'admin') return Swal.fire('Access Denied', '', 'error');
+            Swal.fire({ title: 'Delete drink?', icon: 'warning', showCancelButton: true }).then(r => {
+                if (r.isConfirmed) {
+                    let items = JSON.parse(localStorage.getItem('bar')).filter(i => i.id !== id);
+                    localStorage.setItem('bar', JSON.stringify(items));
+                    renderBar();
+                    Swal.fire('Deleted', '', 'success');
+                }
+            });
+        };
+        window.saveBarItem = () => {
+            const id = document.getElementById('barId').value;
+            const item = {
+                id: id ? parseInt(id) : getNextId('bar'),
+                name: document.getElementById('drinkName').value,
+                category: document.getElementById('drinkCategory').value,
+                price: parseFloat(document.getElementById('drinkPrice').value),
+                stock: parseInt(document.getElementById('drinkStock').value)
+            };
+            let items = JSON.parse(localStorage.getItem('bar')) || [];
+            if (id) {
+                const idx = items.findIndex(i => i.id === parseInt(id));
+                if (idx !== -1) items[idx] = item;
+            } else items.push(item);
+            localStorage.setItem('bar', JSON.stringify(items));
+            bootstrap.Modal.getInstance(document.getElementById('barModal')).hide();
+            renderBar();
+            Swal.fire('Saved', '', 'success');
+        };
+        window.openBarModal = () => {
+            document.getElementById('barForm').reset();
+            document.getElementById('barId').value = '';
+        };
+
+        // ==================== EXPENSES ====================
+        function renderExpenses() {
+            const items = JSON.parse(localStorage.getItem('expenses')) || [];
+            const tbody = document.querySelector('#expensesTable tbody');
+            tbody.innerHTML = '';
+            items.forEach(e => {
+                tbody.innerHTML += `<tr>
+                    <td data-label="Date">${e.date}</td>
+                    <td data-label="Category">${e.category}</td>
+                    <td data-label="Description">${e.description}</td>
+                    <td data-label="Amount">${formatUGX(e.amount)}</td>
+                    <td data-label="Actions" class="no-print">
+                        <button class="btn btn-outline-warning btn-sm me-1" onclick="editExpense(${e.id})"><i class="bi bi-pencil"></i></button>
+                        <button class="btn btn-outline-danger btn-sm delete-btn" onclick="deleteExpense(${e.id})"><i class="bi bi-trash"></i></button>
+                    </td>
+                </tr>`;
+            });
+        }
+        window.editExpense = (id) => {
+            const exp = JSON.parse(localStorage.getItem('expenses')).find(e => e.id === id);
+            if (exp) {
+                document.getElementById('expenseId').value = exp.id;
+                document.getElementById('expenseDate').value = exp.date;
+                document.getElementById('expenseCategory').value = exp.category;
+                document.getElementById('expenseDesc').value = exp.description;
+                document.getElementById('expenseAmount').value = exp.amount;
+                new bootstrap.Modal(document.getElementById('expenseModal')).show();
+            }
+        };
+        window.deleteExpense = (id) => {
+            if (currentUser.role !== 'admin') return Swal.fire('Access Denied', '', 'error');
+            Swal.fire({ title: 'Delete expense?', icon: 'warning', showCancelButton: true }).then(r => {
+                if (r.isConfirmed) {
+                    let items = JSON.parse(localStorage.getItem('expenses')).filter(e => e.id !== id);
+                    localStorage.setItem('expenses', JSON.stringify(items));
+                    renderExpenses();
+                    Swal.fire('Deleted', '', 'success');
+                }
+            });
+        };
+        window.saveExpense = () => {
+            const id = document.getElementById('expenseId').value;
+            const exp = {
+                id: id ? parseInt(id) : getNextId('expenses'),
+                date: document.getElementById('expenseDate').value,
+                category: document.getElementById('expenseCategory').value,
+                description: document.getElementById('expenseDesc').value,
+                amount: parseFloat(document.getElementById('expenseAmount').value)
+            };
+            let items = JSON.parse(localStorage.getItem('expenses')) || [];
+            if (id) {
+                const idx = items.findIndex(e => e.id === parseInt(id));
+                if (idx !== -1) items[idx] = exp;
+            } else items.push(exp);
+            localStorage.setItem('expenses', JSON.stringify(items));
+            bootstrap.Modal.getInstance(document.getElementById('expenseModal')).hide();
+            renderExpenses();
+            Swal.fire('Saved', '', 'success');
+        };
+        window.openExpenseModal = () => {
+            document.getElementById('expenseForm').reset();
+            document.getElementById('expenseId').value = '';
+            document.getElementById('expenseDate').value = new Date().toISOString().split('T')[0];
+        };
+
+        // ==================== SALARIES ====================
+        function renderSalaries() {
+            const items = JSON.parse(localStorage.getItem('salaries')) || [];
+            const tbody = document.querySelector('#salariesTable tbody');
+            tbody.innerHTML = '';
+            items.forEach(s => {
+                tbody.innerHTML += `<tr>
+                    <td data-label="Employee">${s.employee}</td>
+                    <td data-label="Position">${s.position}</td>
+                    <td data-label="Salary">${formatUGX(s.salary)}</td>
+                    <td data-label="Payment Date">${s.paymentDate}</td>
+                    <td data-label="Status"><span class="badge bg-${s.status === 'Paid' ? 'success' : 'warning'}">${s.status}</span></td>
+                    <td data-label="Actions" class="no-print">
+                        <button class="btn btn-outline-warning btn-sm me-1" onclick="editSalary(${s.id})"><i class="bi bi-pencil"></i></button>
+                        <button class="btn btn-outline-danger btn-sm delete-btn" onclick="deleteSalary(${s.id})"><i class="bi bi-trash"></i></button>
+                    </td>
+                </tr>`;
+            });
+        }
+        window.editSalary = (id) => {
+            const sal = JSON.parse(localStorage.getItem('salaries')).find(s => s.id === id);
+            if (sal) {
+                document.getElementById('salaryId').value = sal.id;
+                document.getElementById('empName').value = sal.employee;
+                document.getElementById('empPosition').value = sal.position;
+                document.getElementById('empSalary').value = sal.salary;
+                document.getElementById('paymentDate').value = sal.paymentDate;
+                document.getElementById('paymentStatus').value = sal.status;
+                new bootstrap.Modal(document.getElementById('salaryModal')).show();
+            }
+        };
+        window.deleteSalary = (id) => {
+            if (currentUser.role !== 'admin') return Swal.fire('Access Denied', '', 'error');
+            Swal.fire({ title: 'Delete salary record?', icon: 'warning', showCancelButton: true }).then(r => {
+                if (r.isConfirmed) {
+                    let items = JSON.parse(localStorage.getItem('salaries')).filter(s => s.id !== id);
+                    localStorage.setItem('salaries', JSON.stringify(items));
+                    renderSalaries();
+                    Swal.fire('Deleted', '', 'success');
+                }
+            });
+        };
+        window.saveSalary = () => {
+            const id = document.getElementById('salaryId').value;
+            const sal = {
+                id: id ? parseInt(id) : getNextId('salaries'),
+                employee: document.getElementById('empName').value,
+                position: document.getElementById('empPosition').value,
+                salary: parseFloat(document.getElementById('empSalary').value),
+                paymentDate: document.getElementById('paymentDate').value,
+                status: document.getElementById('paymentStatus').value
+            };
+            let items = JSON.parse(localStorage.getItem('salaries')) || [];
+            if (id) {
+                const idx = items.findIndex(s => s.id === parseInt(id));
+                if (idx !== -1) items[idx] = sal;
+            } else items.push(sal);
+            localStorage.setItem('salaries', JSON.stringify(items));
+            bootstrap.Modal.getInstance(document.getElementById('salaryModal')).hide();
+            renderSalaries();
+            Swal.fire('Saved', '', 'success');
+        };
+        window.openSalaryModal = () => {
+            document.getElementById('salaryForm').reset();
+            document.getElementById('salaryId').value = '';
+            document.getElementById('paymentDate').value = new Date().toISOString().split('T')[0];
+        };
+
+        // ==================== DASHBOARD ====================
+        function updateKPIs() {
+            const rooms = JSON.parse(localStorage.getItem('rooms')) || [];
+            const restaurant = JSON.parse(localStorage.getItem('restaurant')) || [];
+            const bar = JSON.parse(localStorage.getItem('bar')) || [];
+            const expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+            const salaries = JSON.parse(localStorage.getItem('salaries')) || [];
+
+            const occupied = rooms.filter(r => r.status === 'Occupied').length;
+            const restRev = restaurant.reduce((sum, i) => sum + i.price * i.stock, 0);
+            const barRev = bar.reduce((sum, i) => sum + i.price * i.stock, 0);
+            const totalExp = expenses.reduce((sum, e) => sum + e.amount, 0);
+            const totalSal = salaries.reduce((sum, s) => sum + s.salary, 0);
+
+            document.getElementById('kpiCards').innerHTML = `
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card stat-card"><div class="stat-icon"><i class="bi bi-door-open"></i></div><div class="stat-number">${occupied}</div><div class="stat-label">Rooms Occupied</div></div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card stat-card"><div class="stat-icon"><i class="bi bi-cup-straw"></i></div><div class="stat-number">${formatUGX(restRev)}</div><div class="stat-label">Restaurant Revenue</div></div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card stat-card"><div class="stat-icon"><i class="bi bi-cup"></i></div><div class="stat-number">${formatUGX(barRev)}</div><div class="stat-label">Bar Revenue</div></div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card stat-card"><div class="stat-icon"><i class="bi bi-cash-stack"></i></div><div class="stat-number">${formatUGX(totalExp + totalSal)}</div><div class="stat-label">Total Expenses</div></div>
+                </div>
+            `;
+        }
+        function updateRecentActivities() {
+            // dummy
+            document.getElementById('recentActivities').innerHTML = `
+                <div class="d-flex align-items-center mb-3"><div class="bg-primary bg-opacity-10 p-3 rounded-4 me-3"><i class="bi bi-door-open text-primary"></i></div><div><p class="mb-1 fw-semibold">Room 101 checked in</p><small class="text-secondary">10 min ago</small></div></div>
+                <div class="d-flex align-items-center mb-3"><div class="bg-success bg-opacity-10 p-3 rounded-4 me-3"><i class="bi bi-cup-straw text-success"></i></div><div><p class="mb-1 fw-semibold">New restaurant order #124</p><small class="text-secondary">25 min ago</small></div></div>
+                <div class="d-flex align-items-center"><div class="bg-warning bg-opacity-10 p-3 rounded-4 me-3"><i class="bi bi-cup text-warning"></i></div><div><p class="mb-1 fw-semibold">Bar stock updated</p><small class="text-secondary">1 hour ago</small></div></div>
+            `;
+        }
+        function updateChart() {
+            const ctx = document.getElementById('revenueChart').getContext('2d');
+            if (revenueChart) revenueChart.destroy();
+            revenueChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+                    datasets: [
+                        { label: 'Rooms', data: [12,19,15,25,22,30,28,26,24,30,32,35].map(v => v * 100000), borderColor: '#0f6b3e', backgroundColor: 'rgba(15,107,62,0.1)', tension: 0.4, fill: true },
+                        { label: 'Restaurant', data: [8,12,10,15,13,18,16,14,17,19,21,23].map(v => v * 80000), borderColor: '#d98c2e', backgroundColor: 'rgba(217,140,46,0.1)', tension: 0.4, fill: true },
+                        { label: 'Bar', data: [5,7,6,9,8,11,10,9,12,13,14,15].map(v => v * 60000), borderColor: '#1e88e5', backgroundColor: 'rgba(30,136,229,0.1)', tension: 0.4, fill: true }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { tooltip: { callbacks: { label: (ctx) => 'UGX ' + ctx.raw.toLocaleString('en-UG') } } } }
+            });
+        }
+
+        // ==================== EXPORT CSV ====================
+        window.exportCSV = (type) => {
+            let data = [], headers = [], filename = type + '.csv';
+            if (type === 'rooms') { data = JSON.parse(localStorage.getItem('rooms')); headers = ['Room#','Type','Price','Status']; }
+            else if (type === 'restaurant') { data = JSON.parse(localStorage.getItem('restaurant')); headers = ['Name','Category','Price','Stock']; }
+            else if (type === 'bar') { data = JSON.parse(localStorage.getItem('bar')); headers = ['Name','Category','Price','Stock']; }
+            else if (type === 'expenses') { data = JSON.parse(localStorage.getItem('expenses')); headers = ['Date','Category','Description','Amount']; }
+            else if (type === 'salaries') { data = JSON.parse(localStorage.getItem('salaries')); headers = ['Employee','Position','Salary','PaymentDate','Status']; }
+            if (!data) return;
+            let csv = headers.join(',') + '\n';
+            data.forEach(row => {
+                if (type === 'rooms') csv += `"${row.number}","${row.type}",${row.price},"${row.status}"\n`;
+                else if (type === 'restaurant') csv += `"${row.name}","${row.category}",${row.price},${row.stock}\n`;
+                else if (type === 'bar') csv += `"${row.name}","${row.category}",${row.price},${row.stock}\n`;
+                else if (type === 'expenses') csv += `"${row.date}","${row.category}","${row.description}",${row.amount}\n`;
+                else if (type === 'salaries') csv += `"${row.employee}","${row.position}",${row.salary},"${row.paymentDate}","${row.status}"\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = filename;
+            a.click();
+        };
+
+        // ==================== LOGIN / SIGNUP / LOGOUT ====================
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            const user = users.find(u => u.username === username && u.password === password);
+            if (user) {
+                currentUser = user;
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                showDashboard();
+                Swal.fire({ icon: 'success', title: 'Welcome!', text: `Logged in as ${user.role}`, timer: 1500, showConfirmButton: false });
+            } else {
+                Swal.fire('Error', 'Invalid credentials', 'error');
+            }
+        });
+        document.getElementById('signupForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            const newUser = {
+                id: users.length + 1,
+                fullName: document.getElementById('fullName').value,
+                email: document.getElementById('email').value,
+                username: document.getElementById('signupUsername').value,
+                password: document.getElementById('signupPassword').value,
+                role: document.getElementById('signupRole').value
+            };
+            if (users.find(u => u.username === newUser.username)) {
+                Swal.fire('Error', 'Username exists', 'error');
+                return;
+            }
+            users.push(newUser);
+            localStorage.setItem('users', JSON.stringify(users));
+            Swal.fire('Success', 'Account created. Please login.', 'success');
+            document.getElementById('signupPage').style.display = 'none';
+            document.getElementById('loginPage').style.display = 'flex';
+        });
+        document.getElementById('showSignup').addEventListener('click', (e) => {
+            e.preventDefault();
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('signupPage').style.display = 'flex';
+        });
+        document.getElementById('showLogin').addEventListener('click', (e) => {
+            e.preventDefault();
+            document.getElementById('signupPage').style.display = 'none';
+            document.getElementById('loginPage').style.display = 'flex';
+        });
+        document.getElementById('logoutBtn').addEventListener('click', (e) => {
+            e.preventDefault();
+            Swal.fire({ title: 'Logout?', icon: 'question', showCancelButton: true, confirmButtonText: 'Logout' }).then(r => {
+                if (r.isConfirmed) {
+                    localStorage.removeItem('currentUser');
+                    currentUser = null;
+                    showLogin();
+                }
+            });
+        });
+
+        // Sidebar toggle
+        document.getElementById('sidebarToggle').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('collapsed');
+            document.getElementById('content').classList.toggle('expanded');
+        });
+
+        // Initial check
+        checkLoggedIn();
+    </script>
+</body>
+</html>
